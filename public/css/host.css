@@ -1,0 +1,140 @@
+body { overflow: hidden; height: 100vh; }
+#app { height: 100vh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding: 1.2vh 1.6vw; gap: 1.2vh; }
+
+#top { display: flex; align-items: center; gap: 2vw; }
+.logo { font-size: 3.4vw; line-height: 1.2; }
+#turnInfo { flex: 1; display: flex; justify-content: center; }
+#fsBtn { background: var(--panel); border: 1px solid var(--line); color: #fff; font-size: 1.8vw; border-radius: 12px; padding: .2vw .9vw; }
+
+.turn-pill {
+  display: inline-flex; align-items: center; gap: 1vw; font-size: 2.2vw; font-weight: 900;
+  background: var(--tc); color: var(--tink); padding: .5vh 2vw; border-radius: 999px;
+  box-shadow: 0 0 0 4px rgba(255,255,255,.25), 0 8px 30px var(--tc); animation: pop .4s;
+}
+.turn-pill.steal { background: linear-gradient(90deg, var(--tc), var(--pink)); }
+.phase-pill { font-size: 2vw; font-weight: 800; color: var(--gold); }
+
+#stage { position: relative; min-height: 0; overflow: hidden; padding-top: 2.4vh; }
+
+/* ── شاشة البداية ── */
+.lobby { height: 100%; display: grid; grid-template-columns: auto 1fr; gap: 3vw; align-items: center; }
+.qr-card { background: #fff; border-radius: 28px; padding: 1.6vw; text-align: center; box-shadow: 0 0 0 8px var(--gold), 0 20px 60px rgba(0,0,0,.5); }
+.qr-card .qr svg { width: min(52vh, 34vw); height: min(52vh, 34vw); display: block; }
+.qr-card .url { color: #1a0b40; font-weight: 900; font-size: 1.5vw; direction: ltr; margin-top: .8vh; }
+.lobby h1 { font-size: 4.6vw; margin: 0 0 1vh; font-weight: 900; line-height: 1.3; }
+.lobby .sub { font-size: 2vw; color: var(--muted); margin-bottom: 3vh; font-weight: 700; }
+.lobby-teams { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5vw; }
+.lobby-team {
+  border-radius: 22px; padding: 2.4vh 1.5vw; font-size: 2.4vw; font-weight: 900; text-align: center;
+  border: 4px dashed rgba(255,255,255,.25); color: rgba(255,255,255,.35);
+}
+.lobby-team.on { background: var(--tc); color: var(--tink); border: 4px solid rgba(255,255,255,.6); animation: pop .5s; box-shadow: 0 10px 40px var(--tc); }
+.lobby-team small { display: block; font-size: 1.3vw; font-weight: 700; opacity: .85; }
+
+/* ── اللوحة ── */
+.board { height: 100%; display: grid; grid-template-columns: repeat(var(--cols, 5), 1fr); grid-template-rows: auto repeat(var(--rows, 5), minmax(0, 1fr)); gap: .8vw; }
+.cat-head {
+  background: linear-gradient(180deg, #ff2e93, #b4126a); border-radius: 16px; display: grid; place-items: center;
+  font-weight: 900; font-size: 1.9vw; text-align: center; padding: .8vh .5vw; line-height: 1.25; min-height: 8vh;
+  box-shadow: inset 0 -5px 0 rgba(0,0,0,.25);
+}
+.cell {
+  border: none; border-radius: 16px; font-weight: 900; font-size: min(4vw, 7.5vh); color: var(--gold); min-height: 0;
+  background: linear-gradient(180deg, #3d3df5, #1f1fa8); box-shadow: inset 0 -6px 0 rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.3);
+  text-shadow: 0 4px 0 rgba(0,0,0,.45); transition: transform .15s, filter .15s;
+}
+.cell:hover { transform: scale(1.04); filter: brightness(1.2); }
+.cell.used { visibility: hidden; }
+.board.locked .cell { cursor: default; }
+
+/* ── السؤال ── */
+.qview { height: 100%; display: grid; grid-template-rows: auto 1fr auto; gap: 2vh; animation: pop .45s; }
+.qhead { display: flex; align-items: center; gap: 1.2vw; font-size: 2.2vw; font-weight: 900; }
+.qhead .cat { background: var(--pink); padding: .3vh 1.5vw; border-radius: 999px; }
+.qhead .pts { background: var(--gold); color: #2a1600; padding: .3vh 1.5vw; border-radius: 999px; }
+.badge-x2 { background: var(--tc); color: var(--tink); padding: .2vh 1vw; border-radius: 999px; font-size: 1.6vw; }
+.qbody { display: grid; grid-template-columns: 1fr auto; gap: 2.5vw; align-items: center; min-height: 0; }
+.qtext {
+  background: var(--panel); border: 2px solid var(--line); border-radius: 28px; padding: 3vh 3vw;
+  font-size: 4vw; font-weight: 900; line-height: 1.5; text-align: center; height: 100%; display: grid; place-items: center;
+}
+.qtext.final { font-size: 3.6vw; }
+.qside { display: grid; justify-items: center; gap: 1.5vh; }
+.ring-label { font-size: 1.7vw; font-weight: 800; color: var(--muted); }
+.ring .num { font-size: 6vw; }
+
+.qstatus { min-height: 13vh; display: flex; align-items: center; justify-content: center; gap: 1.5vw; flex-wrap: wrap; }
+.status-big { font-size: 3vw; font-weight: 900; padding: 1.4vh 3vw; border-radius: 22px; animation: pop .4s; text-align: center; }
+.status-open { background: linear-gradient(90deg, var(--gold), var(--gold2)); color: #2a1600; animation: pop .4s, pulse .6s .4s infinite alternate; }
+.status-team { background: var(--tc); color: var(--tink); box-shadow: 0 0 0 6px rgba(255,255,255,.35), 0 0 60px var(--tc); }
+.status-muted { background: var(--panel-strong); color: #fff; }
+.out-chip { background: rgba(255,51,85,.2); border: 2px solid var(--bad); color: #ffd0d8; font-weight: 800; font-size: 1.6vw; padding: .5vh 1.2vw; border-radius: 999px; text-decoration: line-through; }
+.answer-box {
+  background: linear-gradient(90deg, #fff7c2, #ffe066); color: #2a1600; font-size: 3.4vw; font-weight: 900;
+  padding: 1.5vh 3vw; border-radius: 22px; box-shadow: 0 0 50px rgba(255,204,0,.6); animation: pop .5s;
+}
+.answer-box small { font-size: 1.8vw; font-weight: 800; opacity: .7; margin-inline-end: 1vw; }
+.result-tag { font-size: 2.6vw; font-weight: 900; padding: 1vh 2vw; border-radius: 18px; animation: pop .5s; }
+.result-tag.ok { background: var(--ok); color: #03230f; }
+
+/* ── الجولة الأخيرة ── */
+.final-title { text-align: center; font-size: 6vw; font-weight: 900; margin: 2vh 0 1vh; animation: pop .6s; }
+.final-sub { text-align: center; font-size: 2.4vw; font-weight: 800; color: var(--muted); }
+.final-chips { display: flex; justify-content: center; gap: 1.5vw; margin-top: 5vh; flex-wrap: wrap; }
+.final-chip { min-width: 18vw; text-align: center; font-size: 2.2vw; font-weight: 900; padding: 2vh 1.5vw; border-radius: 22px; border: 4px solid var(--tc); color: #fff; background: rgba(0,0,0,.2); }
+.final-chip.done { background: var(--tc); color: var(--tink); animation: pop .4s; }
+.final-chip small { display: block; font-size: 1.5vw; opacity: .85; }
+.judge-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(20vw, 1fr)); gap: 1.2vw; }
+.judge-card { border-radius: 20px; padding: 1.4vh 1.2vw; background: rgba(0,0,0,.25); border: 4px solid var(--tc); text-align: center; }
+.judge-card h3 { margin: 0; font-size: 1.8vw; color: var(--tc); }
+.judge-card .ans { font-size: 2.2vw; font-weight: 900; min-height: 4vh; }
+.judge-card .wag { font-size: 1.6vw; font-weight: 800; color: var(--muted); }
+.judge-card.ok { background: rgba(25,224,122,.25); border-color: var(--ok); animation: pop .4s; }
+.judge-card.bad { background: rgba(255,51,85,.2); border-color: var(--bad); animation: shake .5s; }
+.judge-card .verdict { font-size: 2.2vw; font-weight: 900; }
+
+/* ── الفوز ── */
+.winner { height: 100%; display: grid; place-items: center; align-content: center; gap: 3vh; }
+.winner h1 { font-size: 5.5vw; margin: 0; font-weight: 900; text-align: center; animation: pop .7s; }
+.podium { display: flex; align-items: flex-end; justify-content: center; gap: 1.5vw; }
+.pod { width: 19vw; text-align: center; animation: rise .8s backwards; }
+.pod .name { font-size: 2.2vw; font-weight: 900; }
+.pod .score { direction: ltr; font-size: 2.6vw; font-weight: 900; color: var(--gold); }
+.pod .block { margin-top: 1vh; border-radius: 18px 18px 0 0; background: var(--tc); color: var(--tink); font-size: 6vw; font-weight: 900; display: grid; place-items: center; box-shadow: 0 0 40px var(--tc); }
+.pod.r1 .block { height: 34vh; } .pod.r2 .block { height: 25vh; } .pod.r3 .block { height: 18vh; } .pod.r4 .block { height: 12vh; }
+.pod.r1 .name::before { content: '👑 '; }
+
+/* ── لوحة النتائج ── */
+#scores { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); gap: 1vw; }
+.score-card {
+  position: relative; border-radius: 20px; padding: .8vh 1.2vw; background: linear-gradient(180deg, var(--tc), var(--tcd));
+  color: var(--tink); display: grid; grid-template-columns: 1fr auto; align-items: center; box-shadow: inset 0 -6px 0 rgba(0,0,0,.25);
+  transition: transform .3s, box-shadow .3s; border: 4px solid transparent;
+}
+.score-card .nm { font-size: 1.7vw; font-weight: 900; line-height: 1.3; }
+.score-card .sc { font-size: 3.4vw; font-weight: 900; line-height: 1.1; direction: ltr; }
+.score-card .cards { display: flex; gap: .4vw; font-size: 1.1vw; font-weight: 900; }
+.score-card .cards span { background: rgba(0,0,0,.25); color: #fff; border-radius: 8px; padding: 0 .5vw; }
+.score-card .cards span.used { opacity: .25; text-decoration: line-through; }
+.score-card.turn { border-color: #fff; transform: translateY(-.8vh); box-shadow: 0 0 0 4px var(--tc), 0 0 40px var(--tc); }
+.score-card.turn::before { content: '▼ دوره'; position: absolute; top: -2.6vh; inset-inline-start: 1vw; font-size: 1.3vw; font-weight: 900; color: #fff; background: #000a; padding: 0 .6vw; border-radius: 6px; }
+.score-card.answering { animation: glow .8s infinite; border-color: #fff; }
+.score-card.out { filter: grayscale(.8) brightness(.6); }
+.score-card .x2 { position: absolute; top: -1.8vh; inset-inline-end: 1vw; background: #fff; color: #000; font-weight: 900; border-radius: 999px; padding: 0 .7vw; font-size: 1.3vw; animation: pulse .6s infinite alternate; }
+.score-card .off { position: absolute; bottom: .4vh; inset-inline-end: .8vw; font-size: 1vw; background: #000a; color: #fff; padding: 0 .5vw; border-radius: 6px; }
+.score-card.bump { animation: pop .5s; }
+.no-teams { text-align: center; color: var(--muted); font-size: 1.6vw; font-weight: 700; grid-column: 1 / -1; padding: 1vh; }
+
+/* ── طبقات ── */
+#soundGate { position: fixed; inset: 0; background: rgba(10, 2, 35, .92); display: grid; place-items: center; z-index: 50; cursor: pointer; }
+.gate-box { text-align: center; }
+.gate-btn { margin-top: 3vh; font-size: 2.4vw; font-weight: 900; background: var(--gold); color: #2a1600; padding: 1.5vh 3vw; border-radius: 999px; animation: pulse .7s infinite alternate; }
+#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 40; width: 100vw; height: 100vh; }
+
+.flash { position: fixed; inset: 0; display: grid; place-items: center; z-index: 30; pointer-events: none; }
+.flash div { font-size: 7vw; font-weight: 900; padding: 2vh 4vw; border-radius: 30px; animation: pop .4s; text-align: center; }
+.flash .f-buzz { background: var(--tc); color: var(--tink); box-shadow: 0 0 0 12px rgba(255,255,255,.4), 0 0 120px var(--tc); }
+.flash .f-ok { background: var(--ok); color: #03230f; }
+.flash .f-bad { background: var(--bad); color: #fff; animation: pop .3s, shake .5s .3s; }
+.flash .f-card { background: linear-gradient(90deg, var(--tc), var(--pink)); color: #fff; font-size: 5vw; }
+.flash small { display: block; font-size: 3vw; }

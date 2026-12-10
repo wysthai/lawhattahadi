@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12053a">
+<title>لوحة التحدي — تحكم المعلم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/common.css">
+<link rel="stylesheet" href="/css/control.css">
+</head>
+<body>
+<section id="pinView" class="hidden">
+  <div class="brand" style="font-size:40px">لوحة التحدي</div>
+  <p>تحكم المعلم — أدخل رمز PIN</p>
+  <form id="pinForm">
+    <input id="pinIn" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" maxlength="12">
+    <button class="btn btn-gold" type="submit">دخول</button>
+  </form>
+  <p id="pinErr" class="err"></p>
+</section>
+
+<section id="mainView" class="hidden">
+  <header class="ctl-head">
+    <div class="brand" style="font-size:22px">لوحة التحدي</div>
+    <div id="phaseTag"></div>
+  </header>
+  <div id="panel"></div>
+
+  <details class="box" id="scoresBox" open>
+    <summary>النقاط والفرق</summary>
+    <div id="scoreRows"></div>
+  </details>
+
+  <details class="box danger">
+    <summary>إعادة تعيين اللعبة</summary>
+    <label class="chk"><input type="checkbox" id="releaseAll"> فك ربط جوالات الفرق أيضاً</label>
+    <button class="btn btn-bad" id="resetBtn">🔄 إعادة تعيين اللعبة</button>
+    <p class="hint">تصفّر النقاط والبطاقات وتختار أسئلة عشوائية جديدة.</p>
+  </details>
+  <button class="link-btn" id="logoutBtn">تسجيل الخروج</button>
+</section>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/common.js"></script>
+<script src="/js/control.js"></script>
+</body>
+</html>
