@@ -98,7 +98,7 @@
       <div>
         <h1>امسحوا الكود وانضموا! 📱</h1>
         <div class="sub">كل فريق يختار لونه من الجوال، والمعلم يبدأ اللعبة.</div>
-        <div class="lobby-teams">${S.teams.map((t) => `
+        <div class="lobby-teams">${S.teams.filter((t) => t.active).map((t) => `
           <div class="lobby-team t-${t.color} ${t.joined ? 'on' : ''}">${esc(t.name)}
             <small>${t.joined ? (t.connected ? '✔ جاهز' : '… منقطع') : 'بانتظار الانضمام'}</small></div>`).join('')}
         </div>

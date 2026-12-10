@@ -107,7 +107,7 @@
 
   function renderJoin() {
     document.body.className = '';
-    $('#teamButtons').innerHTML = S.teams.map((t) => `
+    $('#teamButtons').innerHTML = S.teams.filter((t) => t.active).map((t) => `
       <button class="team-btn t-${t.color}" data-team="${t.id}" ${t.taken ? 'disabled' : ''}>
         ${esc(t.name)}${t.taken ? '<small>محجوز</small>' : ''}</button>`).join('');
   }

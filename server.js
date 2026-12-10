@@ -54,12 +54,17 @@ function buildBoard() {
   return { board, final: { q: fin.q, a: fin.a } };
 }
 
+const DEFAULT_SETTINGS = { teamCount: 4 };
+const TEAM_COUNTS = [2, 3, 4];
+
 function freshState(prev, releaseTeams = false) {
   const { board, final } = buildBoard();
+  const settings = { ...DEFAULT_SETTINGS, ...(prev && prev.settings) };
   return {
+    settings,
     phase: 'lobby', // lobby | board | question | reveal | finalWager | finalQuestion | finalJudge | winner
     teams: TEAM_DEFS.map((d) => {
-      const old = !releaseTeams && prev && prev.teams && prev.teams[d.id];
+      const old = !releaseTeams && d.id < settings.teamCount && prev && prev.teams && prev.teams[d.id];
       return {
         ...d,
         score: 0,
@@ -81,6 +86,7 @@ function loadState() {
   try {
     const s = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
     if (s && s.phase && Array.isArray(s.teams) && Array.isArray(s.board)) {
+      s.settings = { ...DEFAULT_SETTINGS, ...s.settings };
       console.log('↺ تم استرجاع حالة اللعبة المحفوظة');
       return s;
     }
@@ -105,6 +111,7 @@ function saveSoon() {
 // ───────────────────────── أدوات ─────────────────────────
 const joinedIds = () => state.teams.filter((t) => t.joined).map((t) => t.id);
 const validTeam = (id) => Number.isInteger(id) && id >= 0 && id < state.teams.length;
+const activeTeam = (id) => validTeam(id) && id < state.settings.teamCount;
 const allUsed = () => state.board.every((c) => c.cells.every((x) => x.used));
 const multiplier = (teamId) => (state.current && state.current.doubled.includes(teamId) ? 2 : 1);
 
@@ -134,6 +141,7 @@ app.get('/', (_req, res) => res.sendFile(path.join(pub, 'index.html')));
 app.get('/host', (_req, res) => res.sendFile(path.join(pub, 'host.html')));
 app.get('/play', (_req, res) => res.sendFile(path.join(pub, 'play.html')));
 app.get('/control', (_req, res) => res.sendFile(path.join(pub, 'control.html')));
+app.get('/settings', (_req, res) => res.sendFile(path.join(pub, 'settings.html')));
 app.get('/healthz', (_req, res) => res.send('ok'));
 
 function lanAddress() {
@@ -198,11 +206,12 @@ function viewFor(sock) {
     phase: s.phase,
     turn: s.turn,
     picker: s.picker,
+    settings: s.settings,
     autoNextAt: s.phase === 'reveal' ? s.autoNextAt || null : null,
     autoRevealAt: s.phase === 'question' && c ? c.autoRevealAt || null : null,
     config: { BUZZ_SECONDS, ANSWER_SECONDS, FRIEND_BONUS, FINAL_SECONDS, AUTO_NEXT_SECONDS },
     teams: s.teams.map((t) => ({
-      id: t.id, name: t.name, color: t.color, score: t.score, joined: t.joined,
+      id: t.id, name: t.name, color: t.color, score: t.score, joined: t.joined, active: t.id < s.settings.teamCount,
       taken: !!t.owner, connected: connected.has(t.id), cards: t.cards, doubleArmed: t.doubleArmed,
     })),
     board: s.board.map((cat) => ({ name: cat.name, cells: cat.cells.map((x) => ({ points: x.points, used: x.used })) })),
@@ -400,6 +409,14 @@ function judgeFinal(teamId, correct) {
 function controlAction(a) {
   const tid = Number(a.teamId);
   switch (a.type) {
+    case 'setTeamCount': {
+      const n = Number(a.count);
+      if (!TEAM_COUNTS.includes(n)) return 'عدد الفرق لازم يكون 2 أو 3 أو 4';
+      if (state.phase !== 'lobby') return 'غيّر عدد الفرق قبل بدء اللعبة (أو أعد تعيين اللعبة أولاً)';
+      state.settings.teamCount = n;
+      for (const t of state.teams) if (t.id >= n && (t.joined || t.owner)) releaseTeam(t.id);
+      return null;
+    }
     case 'start':
       if (state.phase !== 'lobby') return 'اللعبة بدأت بالفعل';
       if (!joinedIds().length) return 'لا يوجد أي فريق منضم بعد';
@@ -525,6 +542,7 @@ io.on('connection', (sock) => {
     const token = cleanToken(p.token) || sock.data.token;
     const id = Number(p.teamId);
     if (!token || !validTeam(id)) return reply('طلب غير صحيح');
+    if (!activeTeam(id)) return reply('هذا الفريق غير مفعّل في هذه اللعبة');
     const t = state.teams[id];
     if (t.owner && t.owner !== token) return reply('هذا الفريق محجوز بجوال آخر');
     // لو كان الجوال مسجلاً في فريق آخر نحرره

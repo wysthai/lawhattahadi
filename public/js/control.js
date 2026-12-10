@@ -41,8 +41,9 @@
     switch (S.phase) {
       case 'lobby':
         return `<div class="box stack"><h3>الفرق المنضمة</h3>
-          <div class="chips">${S.teams.map((t) => `<span class="chip t-${t.color} ${t.joined ? '' : 'off'}">${esc(t.name)}${t.joined ? (t.connected ? ' ✔' : ' (منقطع)') : ''}</span>`).join('')}</div>
+          <div class="chips">${S.teams.filter((t) => t.active).map((t) => `<span class="chip t-${t.color} ${t.joined ? '' : 'off'}">${esc(t.name)}${t.joined ? (t.connected ? ' ✔' : ' (منقطع)') : ''}</span>`).join('')}</div>
           <button class="btn btn-ok" data-act="start" ${joined.length ? '' : 'disabled'}>▶ ابدأ اللعبة</button>
+          <p class="hint">عدد الفرق: ${S.settings.teamCount} — <a href="/settings" style="color:var(--gold)">غيّره من الإعدادات</a></p>
           <p class="hint">${joined.length ? `${joined.length} فرق جاهزة. الدور يبدأ من ${esc(joined[0].name)}.` : 'بانتظار انضمام فريق واحد على الأقل من /play'}</p></div>`;
 
       case 'board': {
@@ -129,11 +130,11 @@
   }
 
   function renderScores() {
-    const key = JSON.stringify(S.teams.map((t) => [t.score, t.joined, t.taken, t.connected, t.cards, t.doubleArmed]));
+    const key = JSON.stringify(S.teams.map((t) => [t.active, t.score, t.joined, t.taken, t.connected, t.cards, t.doubleArmed]));
     const focused = document.activeElement && document.activeElement.closest && document.activeElement.closest('#scoreRows');
     if (key === lastScoresKey || focused) return;
     lastScoresKey = key;
-    $('#scoreRows').innerHTML = S.teams.map((t) => {
+    $('#scoreRows').innerHTML = S.teams.filter((t) => t.active || t.joined).map((t) => {
       const cards = Object.keys(CARD_INFO).filter((k) => t.cards[k]).map((k) => CARD_INFO[k].icon).join(' ') || 'لا بطاقات';
       const st = !t.joined ? 'غير منضم' : `${t.connected ? 'متصل' : 'منقطع'} • بطاقات: ${cards}${t.doubleArmed ? ' • ×2 مفعّلة' : ''}`;
       return `<div class="score-row t-${t.color}">

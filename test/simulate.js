@@ -63,6 +63,17 @@ const act = (ctl, type, extra = {}) => ctl.s.emit('control:action', { type, ...e
   await waitFor(() => ctl.state.authed, 'قبول الرمز الصحيح');
   ctl.hello.pin = '4321'; // مثل الصفحة: الرمز محفوظ ويُرسل عند إعادة الاتصال
 
+  console.log('\n• الإعدادات: عدد الفرق');
+  ok(ctl.state.settings.teamCount === 4, 'الافتراضي 4 فرق');
+  act(ctl, 'setTeamCount', { count: 2 });
+  await waitFor(() => host.state.settings.teamCount === 2 && host.state.teams.filter((t) => t.active).length === 2, 'تغيير إلى فريقين');
+  phones[3].s.emit('play:join', { teamId: 3, token: tokens[3] });
+  await waitFor(() => phones[3].toasts.some((t) => t.includes('غير مفعّل')), 'رفض الانضمام لفريق غير مفعّل');
+  act(ctl, 'setTeamCount', { count: 5 });
+  await waitFor(() => ctl.toasts.some((t) => t.includes('2 أو 3 أو 4')), 'رفض عدد غير مسموح');
+  act(ctl, 'setTeamCount', { count: 4 });
+  await waitFor(() => host.state.settings.teamCount === 4, 'رجوع إلى 4 فرق');
+
   console.log('\n• الانضمام');
   phones.forEach((p, i) => p.s.emit('play:join', { teamId: i, token: tokens[i] }));
   await waitFor(() => phones.every((p, i) => p.state.myTeam === i), 'كل جوال في فريقه');

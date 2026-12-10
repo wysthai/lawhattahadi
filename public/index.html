@@ -6,27 +6,29 @@
 <title>لوحة التحدي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/common.css">
 <style>
   body { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
-  .wrap { text-align: center; width: min(560px, 100%); }
-  h1 { font-size: clamp(44px, 10vw, 80px); margin: 0 0 6px; }
-  p { color: var(--muted); font-weight: 700; font-size: 18px; margin: 0 0 24px; }
-  a { display: block; margin: 12px 0; padding: 18px; border-radius: 18px; font-size: 24px; font-weight: 900; text-decoration: none; color: #fff; box-shadow: inset 0 -5px 0 rgba(0,0,0,.25); }
-  a small { display: block; font-size: 15px; font-weight: 700; opacity: .9; }
-  .h { background: linear-gradient(180deg, #3d3df5, #1f1fa8); }
-  .p { background: linear-gradient(180deg, #ff4fa7, #b4126a); }
-  .c { background: linear-gradient(180deg, #ffcc00, #ff9500); color: #2a1600; }
+  .wrap { text-align: center; width: min(520px, 100%); }
+  h1 { font-size: clamp(40px, 9vw, 68px); margin: 0 0 6px; }
+  p { color: var(--muted); font-weight: 600; font-size: 17px; margin: 0 0 26px; }
+  a { display: flex; align-items: center; gap: 14px; text-align: start; margin: 10px 0; padding: 16px 18px; border-radius: var(--radius);
+      font-size: 21px; font-weight: 700; text-decoration: none; color: var(--text); background: var(--surface);
+      border: 1px solid var(--line); box-shadow: var(--shadow); }
+  a .ic { font-size: 26px; }
+  a small { display: block; font-size: 14px; font-weight: 600; color: var(--muted); }
+  a:hover { background: var(--surface-2); }
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1 class="brand">لوحة التحدي</h1>
   <p>مسابقة صفية حماسية للبروجيكتور والجوالات</p>
-  <a class="h" href="/host">🖥️ شاشة العرض<small>افتحها على جهاز البروجيكتور</small></a>
-  <a class="p" href="/play">📱 جوال الفريق<small>أو امسحوا الكود من الشاشة</small></a>
-  <a class="c" href="/control">🎛️ تحكم المعلم<small>محمي برمز PIN</small></a>
+  <a href="/host"><span class="ic">🖥️</span><span>شاشة العرض<small>افتحها على جهاز البروجيكتور</small></span></a>
+  <a href="/play"><span class="ic">📱</span><span>جوال الفريق<small>أو امسحوا الكود من الشاشة</small></span></a>
+  <a href="/control"><span class="ic">🎛️</span><span>تحكم المعلم<small>محمي برمز PIN</small></span></a>
+  <a href="/settings"><span class="ic">⚙️</span><span>الإعدادات<small>عدد الفرق: 2 أو 3 أو 4</small></span></a>
 </div>
 </body>
 </html>
