@@ -142,16 +142,28 @@ const act = (ctl, type, extra = {}) => ctl.s.emit('control:action', { type, ...e
   phones[0].s.emit('play:buzz');
   await sleep(150);
   ok(host.state.current.buzzedTeam === null, 'لا ضغط بعد انتهاء الوقت');
+  await waitFor(() => host.state.phase === 'reveal' && host.state.current.a, 'الإجابة تنكشف تلقائياً بعد 3 ث', 5000);
+  ok(host.state.autoNextAt > Date.now(), 'عدّاد الانتقال التلقائي ظاهر');
+  await waitFor(() => host.state.phase === 'board' && host.state.turn === 2, 'رجوع تلقائي للوحة والدور للفريق 3', 10000);
+
+  console.log('\n• إيقاف الانتقال التلقائي للنقاش');
+  act(ctl, 'pick', { cat: 1, idx: 1 });
+  await waitFor(() => host.state.phase === 'question', 'فتح سؤال');
   act(ctl, 'reveal');
-  await waitFor(() => host.state.phase === 'reveal' && host.state.current.a, 'المعلم يكشف الإجابة');
+  await waitFor(() => host.state.phase === 'reveal' && host.state.autoNextAt, 'كشف مع عدّاد');
+  act(ctl, 'holdNext');
+  await waitFor(() => host.state.autoNextAt === null, 'المعلم أوقف العدّاد');
+  await sleep(8500);
+  ok(host.state.phase === 'reveal', 'بقي على الإجابة بعد مرور الوقت');
   act(ctl, 'next');
-  await waitFor(() => host.state.phase === 'board' && host.state.turn === 2, 'الدور ينتقل للفريق 3');
+  await waitFor(() => host.state.phase === 'board' && host.state.turn === 3, 'السؤال التالي يدوياً والدور للفريق 4');
 
   console.log('\n• إعادة تشغيل السيرفر وسط سؤال (الحالة محفوظة)');
   act(ctl, 'pick', { cat: 2, idx: 0 });
   await waitFor(() => host.state.phase === 'question', 'فتح سؤال');
   phones[3].s.emit('play:buzz');
   await waitFor(() => host.state.current.buzzedTeam === 3, 'الفريق 4 ضغط');
+  const turnBeforeRestart = host.state.turn;
   const scoresBefore = host.state.teams.map((t) => t.score).join(',');
   await sleep(500);
   await stopServer();
@@ -168,7 +180,7 @@ const act = (ctl, type, extra = {}) => ctl.s.emit('control:action', { type, ...e
 
   console.log('\n• إنهاء بقية اللوحة');
   await waitFor(() => host.state.phase === 'board', 'اللوحة');
-  ok(host.state.turn === 3, 'الدور للفريق 4');
+  ok(host.state.turn === (turnBeforeRestart + 1) % 4, 'الدور انتقل للفريق التالي');
   let guard = 0;
   while (host.state.phase === 'board' && guard++ < 30) {
     let ci = -1, ri = -1;

@@ -69,7 +69,7 @@
         if (S.phase === 'reveal') who = c.result && c.result.correct ? `<div class="who t-${team(c.result.team).color}">✔ ${esc(tname(c.result.team))} +${fmt(c.result.points)}</div>` : '<div class="who none">انكشفت الإجابة — لا نقاط</div>';
         else if (answering) who = `<div class="who t-${team(c.buzzedTeam).color}">🔔 ${esc(tname(c.buzzedTeam))} يجيب${c.doubled.includes(c.buzzedTeam) ? ' (×2)' : ''}</div>`;
         else if (c.buzzOpen) who = `<div class="who none">🔔 الأجراس مفتوحة${c.lockedOut.length ? ' للسرقة' : ''}…</div>`;
-        else who = '<div class="who none">⏰ انتهى الوقت — اكشف الإجابة</div>';
+        else who = '<div class="who none">⏰ انتهى الوقت — الإجابة تنكشف تلقائياً</div>';
         const out = c.lockedOut.length ? `<p class="hint">خرج: ${c.lockedOut.map((id) => esc(tname(id))).join('، ')}</p>` : '';
         const x2 = c.doubled.length ? ` • ×2: ${c.doubled.map((id) => esc(tname(id))).join('، ')}` : '';
         return `<div class="box stack">
@@ -86,7 +86,8 @@
           <div class="grid2">
             <button class="btn btn-gold" data-act="reveal">👁 اكشف الإجابة</button>
             <button class="btn btn-gray" data-act="skip" data-confirm="تخطي السؤال بدون كشف الإجابة؟">⏭ تخطَّ</button>
-          </div>` : `<button class="btn btn-blue" data-act="next">➡ السؤال التالي</button>`}
+          </div>` : `<button class="btn btn-blue" data-act="next">➡ السؤال التالي${S.autoNextAt ? ' الآن' : ''}</button>
+          ${S.autoNextAt ? `<div class="timer" id="autoNextTimer"></div><button class="btn btn-gray" data-act="holdNext">⏸ أوقف الانتقال التلقائي (للنقاش)</button>` : '<p class="hint">الانتقال التلقائي متوقف — اضغط «السؤال التالي» متى ما جهزت.</p>'}`}
         </div>`;
       }
 
@@ -180,6 +181,8 @@
 
   function loop() {
     requestAnimationFrame(loop);
+    const an = document.getElementById('autoNextTimer');
+    if (an && S && S.autoNextAt) an.innerHTML = `ينتقل تلقائياً للوحة بعد <b>${Math.max(0, Math.ceil((S.autoNextAt - serverNow()) / 1000))}</b> ث`;
     const el = document.getElementById('ctlTimer');
     if (!el || !S) return;
     const c = S.current;

@@ -75,6 +75,8 @@ body { overflow: hidden; height: 100vh; }
 }
 .answer-box small { font-size: 1.8vw; font-weight: 800; opacity: .7; margin-inline-end: 1vw; }
 .result-tag { font-size: 2.6vw; font-weight: 900; padding: 1vh 2vw; border-radius: 18px; animation: pop .5s; }
+.next-count { width: 100%; text-align: center; font-size: 1.8vw; font-weight: 800; color: var(--muted); }
+.next-count b { color: #fff; }
 .result-tag.ok { background: var(--ok); color: #03230f; }
 
 /* ── الجولة الأخيرة ── */

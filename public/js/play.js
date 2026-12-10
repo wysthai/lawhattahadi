@@ -130,7 +130,7 @@
       if (c.buzzedTeam === me) return { cls: 'mine', label: 'دوركم!', sub: c.answerTimeUp ? 'انتهى الوقت' : '', countdown: 'answer', status: '🔔 أجيبوا بصوت عالٍ' };
       if (c.buzzedTeam !== null) return { cls: 'other', label: 'سبقوكم', sub: teamName(c.buzzedTeam), status: '' };
       if (c.buzzOpen) return { cls: 'open', label: 'اضغط!', sub: c.lockedOut.length ? 'فرصة للسرقة!' : '', status: c.doubled.includes(me) ? '×2 نقاطكم مضاعفة' : '' };
-      return { cls: 'locked', label: 'انتهى الوقت', sub: 'بانتظار كشف الإجابة', status: '' };
+      return { cls: 'locked', label: 'انتهى الوقت', sub: 'تنكشف الإجابة الآن', status: '' };
     }
     return { cls: 'locked', label: 'انتظر', sub: '', status: '' };
   }

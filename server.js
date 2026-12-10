@@ -22,6 +22,8 @@ const ANSWER_SECONDS = 15;  // مدة الإجابة بعد الضغط
 const FRIEND_BONUS = 10;    // بطاقة "استشر صاحب"
 const FINAL_SECONDS = 30;   // مدة كتابة إجابة الجولة الأخيرة
 const FINAL_GRACE_MS = 1500; // سماحية تأخير الشبكة
+const AUTO_REVEAL_SECONDS = 3; // كشف الإجابة تلقائياً بعد انتهاء وقت الأجراس بدون إجابة
+const AUTO_NEXT_SECONDS = 8;   // الرجوع للوحة تلقائياً بعد كشف الإجابة
 
 const TEAM_DEFS = [
   { id: 0, name: 'الفريق الأحمر', color: 'red' },
@@ -196,7 +198,9 @@ function viewFor(sock) {
     phase: s.phase,
     turn: s.turn,
     picker: s.picker,
-    config: { BUZZ_SECONDS, ANSWER_SECONDS, FRIEND_BONUS, FINAL_SECONDS },
+    autoNextAt: s.phase === 'reveal' ? s.autoNextAt || null : null,
+    autoRevealAt: s.phase === 'question' && c ? c.autoRevealAt || null : null,
+    config: { BUZZ_SECONDS, ANSWER_SECONDS, FRIEND_BONUS, FINAL_SECONDS, AUTO_NEXT_SECONDS },
     teams: s.teams.map((t) => ({
       id: t.id, name: t.name, color: t.color, score: t.score, joined: t.joined,
       taken: !!t.owner, connected: connected.has(t.id), cards: t.cards, doubleArmed: t.doubleArmed,
@@ -277,6 +281,7 @@ function judgeCorrect() {
   c.buzzOpen = false;
   c.answerDeadline = null;
   state.phase = 'reveal';
+  state.autoNextAt = Date.now() + AUTO_NEXT_SECONDS * 1000;
   fx('correct', { team: t, points: pts });
   return null;
 }
@@ -300,6 +305,7 @@ function judgeWrong() {
   } else {
     c.buzzOpen = false;
     c.buzzTimeUp = true;
+    c.autoRevealAt = Date.now() + AUTO_REVEAL_SECONDS * 1000;
   }
   fx('wrong', { team: t, points: loss, steal: remaining.length > 0 });
   return null;
@@ -313,6 +319,7 @@ function reveal() {
   c.answerDeadline = null;
   c.result = c.result || { team: null, correct: false, points: 0 };
   state.phase = 'reveal';
+  state.autoNextAt = Date.now() + AUTO_NEXT_SECONDS * 1000;
   fx('reveal');
   return null;
 }
@@ -321,6 +328,7 @@ function finishQuestion() {
   if (!['question', 'reveal'].includes(state.phase)) return 'لا يوجد سؤال لإنهائه';
   state.current = null;
   state.picker = null;
+  state.autoNextAt = null;
   advanceTurn();
   if (allUsed()) enterFinal();
   else state.phase = 'board';
@@ -405,6 +413,9 @@ function controlAction(a) {
     case 'reveal': return reveal();
     case 'skip': return finishQuestion();
     case 'next': return finishQuestion();
+    case 'holdNext':
+      if (state.phase !== 'reveal') return 'لا يوجد انتقال جارٍ';
+      state.autoNextAt = null; return null;
     case 'toFinal':
       if (state.phase !== 'board') return 'انتقل للجولة الأخيرة من شاشة اللوحة';
       enterFinal(); return null;
@@ -462,7 +473,7 @@ setInterval(() => {
   let changed = false;
   if (state.phase === 'question' && c) {
     if (c.buzzOpen && now >= c.buzzDeadline) {
-      c.buzzOpen = false; c.buzzTimeUp = true; fx('timeUp'); changed = true;
+      c.buzzOpen = false; c.buzzTimeUp = true; c.autoRevealAt = now + AUTO_REVEAL_SECONDS * 1000; fx('timeUp'); changed = true;
     }
     if (c.buzzedTeam !== null && c.answerDeadline && !c.answerTimeUp && now >= c.answerDeadline) {
       c.answerTimeUp = true; fx('timeUp'); changed = true;
@@ -470,6 +481,14 @@ setInterval(() => {
   }
   if (state.phase === 'finalQuestion' && state.final.deadline && now >= state.final.deadline + FINAL_GRACE_MS) {
     state.phase = 'finalJudge'; state.final.deadline = null; fx('timeUp'); changed = true;
+  }
+  // كشف تلقائي إذا ما بقي أحد يجيب
+  if (state.phase === 'question' && c && c.autoRevealAt && !c.buzzOpen && c.buzzedTeam === null && now >= c.autoRevealAt) {
+    c.autoRevealAt = null; reveal(); changed = true;
+  }
+  // انتقال تلقائي للوحة بعد الكشف
+  if (state.phase === 'reveal' && state.autoNextAt && now >= state.autoNextAt) {
+    finishQuestion(); changed = true;
   }
   if (changed) commit();
 }, 100);

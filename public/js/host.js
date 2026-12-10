@@ -130,12 +130,13 @@
     if (S.phase === 'reveal') {
       status = `<div class="answer-box"><small>الإجابة:</small>${esc(c.a)}</div>`;
       if (c.result && c.result.correct) status += `<div class="result-tag ok">✔ +${fmt(c.result.points)} ${esc(team(c.result.team).name)}</div>`;
+      if (S.autoNextAt) status += `<div class="next-count">⏭ السؤال التالي خلال <b id="autoNext"></b></div>`;
     } else if (c.buzzedTeam !== null) {
       status = `<div class="status-big status-team ${tcls(c.buzzedTeam)}">🔔 ${esc(team(c.buzzedTeam).name)} يجيب الآن${c.answerTimeUp ? ' — انتهى الوقت!' : ''}</div>`;
     } else if (c.buzzOpen) {
       status = `<div class="status-big status-open">🔔 ${c.lockedOut.length ? 'فرصة للسرقة! اضغطوا الجرس' : 'الأجراس مفتوحة! اضغطوا الآن'}</div>`;
     } else {
-      status = `<div class="status-big status-muted">⏰ ${c.lockedOut.length && c.lockedOut.length >= S.teams.filter((t) => t.joined).length ? 'لم يبقَ أحد' : 'انتهى الوقت'} — بانتظار كشف الإجابة</div>`;
+      status = `<div class="status-big status-muted">⏰ ${c.lockedOut.length && c.lockedOut.length >= S.teams.filter((t) => t.joined).length ? 'لم يبقَ أحد' : 'انتهى الوقت'} — تنكشف الإجابة الآن…</div>`;
     }
     if (S.phase !== 'reveal') status += c.lockedOut.map((id) => `<span class="out-chip">${esc(team(id).name)}</span>`).join('');
     const showRing = S.phase === 'question';
@@ -251,6 +252,9 @@
       if (c.buzzedTeam !== null) sec = updateRing('qRing', c.answerDeadline, c.answerTotal);
       else if (c.buzzOpen) sec = updateRing('qRing', c.buzzDeadline, c.buzzTotal);
       else updateRing('qRing', 0, 1);
+    } else if (S.phase === 'reveal' && S.autoNextAt) {
+      const el = document.getElementById('autoNext');
+      if (el) el.textContent = Math.max(0, Math.ceil((S.autoNextAt - serverNow()) / 1000));
     } else if (S.phase === 'finalQuestion') {
       sec = updateRing('qRing', S.final.deadline, S.config.FINAL_SECONDS);
     }
