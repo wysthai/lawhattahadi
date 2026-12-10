@@ -50,7 +50,10 @@ body { padding: 14px 14px calc(22px + env(safe-area-inset-bottom)); }
 .mini-board .mh { font-size: 12px; font-weight: 700; text-align: center; color: var(--text); border-bottom: 2px solid color-mix(in srgb, var(--gold) 70%, transparent); padding: 4px 2px 6px; line-height: 1.25; display: grid; place-items: center; }
 .mini-board button { border: 1px solid rgba(255,255,255,.07); border-radius: 10px; background: linear-gradient(180deg, var(--surface-2), #222d52); color: var(--gold); font-weight: 800; font-size: 17px; padding: 12px 0; }
 .mini-board button:active { background: var(--gold); color: #2b2108; }
-.mini-board button[disabled] { background: transparent; border: 1px dashed rgba(255,255,255,.12); color: rgba(242,196,109,.3); text-decoration: line-through; cursor: default; }
+.mini-board button.used { background: transparent; border: 1px dashed rgba(255,255,255,.18); color: rgba(242,196,109,.6); position: relative; }
+.mini-board button.used::after { content: '↻'; position: absolute; top: 1px; inset-inline-start: 5px; font-size: 11px; color: var(--muted); }
+.mini-board button[disabled] { background: transparent; border: 1px dashed rgba(255,255,255,.1); color: rgba(242,196,109,.22); text-decoration: line-through; cursor: default; }
+.mini-board button[disabled]::after { content: none; }
 .turn-note { text-align: center; font-weight: 700; font-size: 17px; margin-bottom: 10px; color: var(--tc); }
 
 .score-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; padding: 12px 0; border-bottom: 1px solid var(--line); }

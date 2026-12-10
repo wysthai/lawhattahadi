@@ -114,7 +114,8 @@
       S.board.forEach((c, ci) => {
         const cell = c.cells[r];
         if (!cell) { h += '<div></div>'; return; }
-        h += `<div class="cell ${cell.used ? 'used' : ''}">${cell.points}</div>`;
+        const cls = cell.used ? (cell.left > 0 ? 'used again' : 'used gone') : '';
+        h += `<div class="cell ${cls}">${cell.points}</div>`;
       });
     }
     return h + '</div>';

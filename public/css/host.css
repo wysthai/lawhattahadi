@@ -50,7 +50,9 @@ body { overflow: hidden; height: 100vh; }
   border: 1px solid rgba(255,255,255,.07); box-shadow: 0 6px 16px rgba(3,6,20,.25);
   display: grid; place-items: center;
 }
-.cell.used { background: transparent; border: 1px dashed rgba(255,255,255,.12); box-shadow: none; color: rgba(242,196,109,.28); text-decoration: line-through; text-decoration-thickness: 3px; }
+.cell.used { background: transparent; border: 1px dashed rgba(255,255,255,.14); box-shadow: none; color: rgba(242,196,109,.42); position: relative; }
+.cell.used.again::after { content: '↻'; position: absolute; top: .6vh; inset-inline-start: .8vw; font-size: 1.6vw; color: var(--muted); opacity: .8; }
+.cell.used.gone { color: rgba(242,196,109,.18); text-decoration: line-through; text-decoration-thickness: 3px; }
 
 /* ── السؤال ── */
 .qview { height: 100%; display: grid; grid-template-rows: auto 1fr auto; gap: 2vh; animation: pop .35s ease-out; }

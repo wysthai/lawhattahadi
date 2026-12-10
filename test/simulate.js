@@ -5,6 +5,8 @@ const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const { io } = require('socket.io-client');
+const QDATA = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'questions.json'), 'utf8'));
+const srvPoolSize = (cat, pts) => QDATA.categories[cat].questions.filter((q) => q.points === pts).length;
 
 const PORT = 3999;
 const URL = `http://localhost:${PORT}`;
@@ -110,6 +112,7 @@ const act = (ctl, type, extra = {}) => ctl.s.emit('control:action', { type, ...e
   console.log('\n• السؤال الأول وسباق الأجراس');
   act(ctl, 'pick', { cat: 0, idx: 0 });
   await waitFor(() => host.state.phase === 'question', 'فتح السؤال');
+  const lastQ00 = host.state.current.q;
   ok(host.state.current.a === null, 'الإجابة مخفية عن الشاشة');
   ok(typeof ctl.state.current.a === 'string' && ctl.state.current.a.length > 0, 'المعلم يرى الإجابة');
   ok(host.state.current.doubled.includes(2) && host.state.current.pickedBy === 1, 'المضاعفة للفريق 3 والاختيار للفريق 2');
@@ -140,7 +143,22 @@ const act = (ctl, type, extra = {}) => ctl.s.emit('control:action', { type, ...e
   act(ctl, 'next');
   await waitFor(() => host.state.phase === 'board', 'رجوع للوحة');
   ok(host.state.turn === 1 && host.state.picker === null, 'الدور انتقل للفريق 2 والسرقة انتهت');
-  ok(host.state.board[0].cells[0].used, 'السؤال المأخوذ اختفى');
+  ok(host.state.board[0].cells[0].used, 'السؤال المأخوذ مُعلَّم');
+
+  console.log('\n• إعادة اختيار رقم مأخوذ ← سؤال مختلف');
+  const cell00 = host.state.board[0].cells[0];
+  ok(cell00.left === srvPoolSize(0, 100) - 1, `متبقي ${cell00.left} سؤال لهذا الرقم`);
+  const seenQs = [lastQ00];
+  while (host.state.board[0].cells[0].left > 0) {
+    act(ctl, 'pick', { cat: 0, idx: 0 });
+    await waitFor(() => host.state.phase === 'question', 'إعادة اختيار نفس الرقم');
+    ok(!seenQs.includes(host.state.current.q), 'طلع سؤال مختلف');
+    seenQs.push(host.state.current.q);
+    act(ctl, 'skip');
+    await waitFor(() => host.state.phase === 'board', 'رجوع للوحة');
+  }
+  act(ctl, 'pick', { cat: 0, idx: 0 });
+  await waitFor(() => ctl.toasts.some((t) => t.includes('انتهت أسئلة')), 'رفض الرقم بعد انتهاء أسئلته');
   ok(host.state.teams.every((t) => !t.doubleArmed) && !host.state.teams[2].cards.double, 'بطاقة المضاعفة استُهلكت');
 
   console.log('\n• الانقطاع وإعادة الاتصال');
@@ -151,6 +169,7 @@ const act = (ctl, type, extra = {}) => ctl.s.emit('control:action', { type, ...e
   await waitFor(() => host.state.teams[2].connected, 'الفريق متصل مجدداً');
 
   console.log('\n• انتهاء وقت الأجراس بدون ضغط (15 ث)');
+  const turnT = host.state.turn;
   act(ctl, 'pick', { cat: 1, idx: 0 });
   await waitFor(() => host.state.phase === 'question', 'فتح سؤال');
   await waitFor(() => host.state.current.buzzTimeUp && !host.state.current.buzzOpen, 'إغلاق الأجراس بعد 15 ث', 17000);
@@ -159,7 +178,7 @@ const act = (ctl, type, extra = {}) => ctl.s.emit('control:action', { type, ...e
   ok(host.state.current.buzzedTeam === null, 'لا ضغط بعد انتهاء الوقت');
   await waitFor(() => host.state.phase === 'reveal' && host.state.current.a, 'الإجابة تنكشف تلقائياً بعد 3 ث', 5000);
   ok(host.state.autoNextAt > Date.now(), 'عدّاد الانتقال التلقائي ظاهر');
-  await waitFor(() => host.state.phase === 'board' && host.state.turn === 2, 'رجوع تلقائي للوحة والدور للفريق 3', 10000);
+  await waitFor(() => host.state.phase === 'board' && host.state.turn === (turnT + 1) % 4, 'رجوع تلقائي للوحة والدور ينتقل', 10000);
 
   console.log('\n• انتهاء وقت الإجابة = خطأ تلقائي (15 ث)');
   act(ctl, 'pick', { cat: 3, idx: 0 });

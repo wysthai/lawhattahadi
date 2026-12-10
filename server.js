@@ -37,6 +37,16 @@ function loadQuestions() {
   return JSON.parse(fs.readFileSync(QUESTIONS_FILE, 'utf8'));
 }
 const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+  return arr;
+}
+// توافق مع حالة محفوظة من نسخة سابقة (خانة بسؤال واحد)
+function normalizeCell(cell) {
+  if (!Array.isArray(cell.pool)) { cell.pool = [{ q: cell.q, a: cell.a }]; cell.times = cell.used ? 1 : 0; delete cell.q; delete cell.a; }
+  return cell;
+}
+const cellLeft = (cell) => cell.pool.length - cell.times;
 
 function buildBoard() {
   const data = loadQuestions();
@@ -45,8 +55,9 @@ function buildBoard() {
     return {
       name: cat.name,
       cells: levels.map((p) => {
-        const pick = pickRandom(cat.questions.filter((q) => q.points === p));
-        return { points: p, q: pick.q, a: pick.a, used: false };
+        // كل خانة فيها كل أسئلة هذا المستوى بترتيب عشوائي؛ كل اختيار يأخذ السؤال التالي
+        const pool = shuffle(cat.questions.filter((q) => q.points === p).map((q) => ({ q: q.q, a: q.a })));
+        return { points: p, pool, times: 0, used: false };
       }),
     };
   });
@@ -87,6 +98,7 @@ function loadState() {
     const s = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
     if (s && s.phase && Array.isArray(s.teams) && Array.isArray(s.board)) {
       s.settings = { ...DEFAULT_SETTINGS, ...s.settings };
+      s.board.forEach((c) => c.cells.forEach(normalizeCell));
       console.log('↺ تم استرجاع حالة اللعبة المحفوظة');
       return s;
     }
@@ -214,7 +226,7 @@ function viewFor(sock) {
       id: t.id, name: t.name, color: t.color, score: t.score, joined: t.joined, active: t.id < s.settings.teamCount,
       taken: !!t.owner, connected: connected.has(t.id), cards: t.cards, doubleArmed: t.doubleArmed,
     })),
-    board: s.board.map((cat) => ({ name: cat.name, cells: cat.cells.map((x) => ({ points: x.points, used: x.used })) })),
+    board: s.board.map((cat) => ({ name: cat.name, cells: cat.cells.map((x) => ({ points: x.points, used: x.used, left: cellLeft(x) })) })),
     current: c ? {
       cat: c.cat, idx: c.idx, catName: c.catName, points: c.points, q: c.q,
       a: isControl || c.revealed ? c.a : null,
@@ -249,13 +261,17 @@ function pickQuestion(catIdx, cellIdx) {
   if (state.phase !== 'board') return 'ليس وقت اختيار سؤال';
   const cat = state.board[catIdx];
   const cell = cat && cat.cells[cellIdx];
-  if (!cell || cell.used) return 'هذا السؤال غير متاح';
+  if (!cell) return 'هذا السؤال غير متاح';
+  if (cellLeft(cell) <= 0) return 'انتهت أسئلة هذا الرقم، اختر رقماً آخر';
+  const item = cell.pool[cell.times];
+  const repeat = cell.used;
+  cell.times += 1;
   cell.used = true;
   const doubled = state.teams.filter((t) => t.joined && t.doubleArmed).map((t) => t.id);
   state.teams.forEach((t) => { t.doubleArmed = false; });
   const now = Date.now();
   state.current = {
-    cat: catIdx, idx: cellIdx, catName: cat.name, points: cell.points, q: cell.q, a: cell.a,
+    cat: catIdx, idx: cellIdx, catName: cat.name, points: cell.points, q: item.q, a: item.a, repeat,
     doubled, lockedOut: [],
     buzzOpen: true, buzzDeadline: now + BUZZ_SECONDS * 1000, buzzTotal: BUZZ_SECONDS, buzzTimeUp: false,
     buzzedTeam: null, answerDeadline: null, answerTotal: ANSWER_SECONDS, answerTimeUp: false,

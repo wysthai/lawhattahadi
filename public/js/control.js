@@ -53,7 +53,8 @@
         S.board.forEach((c) => { grid += `<div class="mh">${esc(c.name)}</div>`; });
         for (let r = 0; r < rows; r++) S.board.forEach((c, ci) => {
           const cell = c.cells[r];
-          grid += cell ? `<button data-act="pick" data-cat="${ci}" data-idx="${r}" ${cell.used ? 'disabled' : ''}>${cell.points}</button>` : '<div></div>';
+          grid += cell ? `<button data-act="pick" data-cat="${ci}" data-idx="${r}" class="${cell.used ? 'used' : ''}" ${cell.left > 0 ? '' : 'disabled'}
+            ${cell.used && cell.left > 0 ? `data-confirm="الرقم ${cell.points} في «${esc(c.name)}» انأخذ قبل. بيطلع سؤال جديد (متبقي ${cell.left}). متابعة؟"` : ''}>${cell.points}</button>` : '<div></div>';
         });
         grid += '</div>';
         return `<div class="box t-${team(picker).color}">
