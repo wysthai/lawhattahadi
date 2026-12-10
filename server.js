@@ -286,7 +286,7 @@ function judgeCorrect() {
   return null;
 }
 
-function judgeWrong() {
+function judgeWrong(timeout = false) {
   const c = state.current;
   if (state.phase !== 'question' || !c || c.buzzedTeam === null) return 'لا يوجد فريق يجيب';
   const t = c.buzzedTeam;
@@ -307,7 +307,7 @@ function judgeWrong() {
     c.buzzTimeUp = true;
     c.autoRevealAt = Date.now() + AUTO_REVEAL_SECONDS * 1000;
   }
-  fx('wrong', { team: t, points: loss, steal: remaining.length > 0 });
+  fx('wrong', { team: t, points: loss, steal: remaining.length > 0, timeout });
   return null;
 }
 
@@ -476,7 +476,7 @@ setInterval(() => {
       c.buzzOpen = false; c.buzzTimeUp = true; c.autoRevealAt = now + AUTO_REVEAL_SECONDS * 1000; fx('timeUp'); changed = true;
     }
     if (c.buzzedTeam !== null && c.answerDeadline && !c.answerTimeUp && now >= c.answerDeadline) {
-      c.answerTimeUp = true; fx('timeUp'); changed = true;
+      judgeWrong(true); changed = true; // انتهاء وقت الإجابة = إجابة خاطئة
     }
   }
   if (state.phase === 'finalQuestion' && state.final.deadline && now >= state.final.deadline + FINAL_GRACE_MS) {
@@ -577,14 +577,6 @@ io.on('connection', (sock) => {
     if (sock.data.role !== 'play' || id === null) return;
     if (state.phase !== 'finalQuestion' || Date.now() > state.final.deadline + FINAL_GRACE_MS) return reply('انتهى الوقت');
     state.final.answers[id] = String(p.text || '').trim().slice(0, 200);
-    commit();
-  });
-
-  // ── شاشة العرض: اختيار السؤال بالنقر ──
-  sock.on('host:pick', (p = {}) => {
-    if (sock.data.role !== 'host') return;
-    const err = pickQuestion(Number(p.cat), Number(p.idx));
-    if (err) return reply(err);
     commit();
   });
 

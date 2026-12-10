@@ -92,6 +92,10 @@ const act = (ctl, type, extra = {}) => ctl.s.emit('control:action', { type, ...e
   phones[3].s.emit('play:card', { card: 'steal' });
   await waitFor(() => phones[3].toasts.some((t) => t.includes('قبلكم')), 'منع سرقة ثانية لنفس الاختيار');
 
+  host.s.emit('host:pick', { cat: 0, idx: 0 });
+  await sleep(200);
+  ok(host.state.phase === 'board', 'الشاشة لا تقدر تختار سؤالاً (المعلم فقط)');
+
   console.log('\n• السؤال الأول وسباق الأجراس');
   act(ctl, 'pick', { cat: 0, idx: 0 });
   await waitFor(() => host.state.phase === 'question', 'فتح السؤال');
@@ -146,9 +150,24 @@ const act = (ctl, type, extra = {}) => ctl.s.emit('control:action', { type, ...e
   ok(host.state.autoNextAt > Date.now(), 'عدّاد الانتقال التلقائي ظاهر');
   await waitFor(() => host.state.phase === 'board' && host.state.turn === 2, 'رجوع تلقائي للوحة والدور للفريق 3', 10000);
 
+  console.log('\n• انتهاء وقت الإجابة = خطأ تلقائي (15 ث)');
+  act(ctl, 'pick', { cat: 3, idx: 0 });
+  await waitFor(() => host.state.phase === 'question', 'فتح سؤال');
+  const sc2 = host.state.teams[2].score;
+  phones[2].s.emit('play:buzz');
+  await waitFor(() => host.state.current.buzzedTeam === 2, 'الفريق 3 ضغط');
+  await waitFor(() => host.state.current.lockedOut.includes(2) && host.state.current.buzzOpen, 'بعد 15 ث: خطأ تلقائي وفتح السرقة', 17000);
+  ok(host.state.teams[2].score === sc2 - 50, 'خصم نصف النقاط تلقائياً');
+  await waitFor(() => host.fx.some((e) => e.type === 'wrong' && e.timeout), 'الشاشة تعرض «انتهى الوقت»');
+  act(ctl, 'reveal');
+  await waitFor(() => host.state.phase === 'reveal', 'كشف');
+  act(ctl, 'next');
+  await waitFor(() => host.state.phase === 'board', 'رجوع للوحة');
+
   console.log('\n• إيقاف الانتقال التلقائي للنقاش');
   act(ctl, 'pick', { cat: 1, idx: 1 });
   await waitFor(() => host.state.phase === 'question', 'فتح سؤال');
+  const turnHold = host.state.turn;
   act(ctl, 'reveal');
   await waitFor(() => host.state.phase === 'reveal' && host.state.autoNextAt, 'كشف مع عدّاد');
   act(ctl, 'holdNext');
@@ -156,7 +175,7 @@ const act = (ctl, type, extra = {}) => ctl.s.emit('control:action', { type, ...e
   await sleep(8500);
   ok(host.state.phase === 'reveal', 'بقي على الإجابة بعد مرور الوقت');
   act(ctl, 'next');
-  await waitFor(() => host.state.phase === 'board' && host.state.turn === 3, 'السؤال التالي يدوياً والدور للفريق 4');
+  await waitFor(() => host.state.phase === 'board' && host.state.turn === (turnHold + 1) % 4, 'السؤال التالي يدوياً والدور ينتقل');
 
   console.log('\n• إعادة تشغيل السيرفر وسط سؤال (الحالة محفوظة)');
   act(ctl, 'pick', { cat: 2, idx: 0 });

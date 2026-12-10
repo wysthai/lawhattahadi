@@ -41,7 +41,7 @@
     switch (e.type) {
       case 'buzz': SFX.buzz(e.team); flash(`🔔 ${esc(team(e.team).name)}`, 'f-buzz', e.team); break;
       case 'correct': SFX.correct(); flash(`✔ صح!<small>+${fmt(e.points)} ${esc(team(e.team).name)}</small>`, 'f-ok', null); break;
-      case 'wrong': SFX.wrong(); flash(`✘ خطأ${e.points ? `<small>−${fmt(e.points)}${e.steal ? ' • فرصة للسرقة!' : ''}</small>` : ''}`, 'f-bad', null); break;
+      case 'wrong': SFX.wrong(); flash(`${e.timeout ? '⏰ انتهى الوقت' : '✘ خطأ'}${e.points ? `<small>−${fmt(e.points)}${e.steal ? ' • فرصة للسرقة!' : ''}</small>` : ''}`, 'f-bad', null); break;
       case 'card': SFX.card(); flash(`${CARD_INFO[e.card].icon} ${CARD_INFO[e.card].name}<small>${esc(team(e.team).name)}</small>`, 'f-card', e.team, 2000); break;
       case 'timeUp': SFX.timeUp(); break;
       case 'select': SFX.select(); break;
@@ -114,7 +114,7 @@
       S.board.forEach((c, ci) => {
         const cell = c.cells[r];
         if (!cell) { h += '<div></div>'; return; }
-        h += `<button class="cell ${cell.used ? 'used' : ''}" data-cat="${ci}" data-idx="${r}">${cell.points}</button>`;
+        h += `<div class="cell ${cell.used ? 'used' : ''}">${cell.points}</div>`;
       });
     }
     return h + '</div>';
@@ -234,13 +234,6 @@
       prevScores[t.id] = t.score;
     });
   }
-
-  // النقر على سؤال من الشاشة
-  $('#stage').addEventListener('click', (e) => {
-    const b = e.target.closest('.cell');
-    if (!b || !S || S.phase !== 'board' || b.classList.contains('used')) return;
-    socket.emit('host:pick', { cat: Number(b.dataset.cat), idx: Number(b.dataset.idx) });
-  });
 
   // ── حلقة المؤقت ──
   function loop() {

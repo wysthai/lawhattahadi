@@ -58,7 +58,7 @@
         return `<div class="box t-${team(picker).color}">
           <div class="turn-note">${S.picker !== null ? `⚡ ${esc(tname(S.picker))} سرق الدور` : `🎯 دور ${esc(tname(S.turn))}`} — اضغط السؤال الذي يختاره</div>
           ${grid}
-          <p class="hint">يمكن أيضاً اختيار السؤال بالنقر عليه في شاشة العرض.</p></div>
+</div>
           <div class="box"><button class="btn btn-pink" data-act="toFinal" data-confirm="الانتقال للجولة الأخيرة الآن؟ الأسئلة المتبقية لن تُلعب.">🔥 انتقل للجولة الأخيرة الآن</button></div>`;
       }
 
@@ -188,7 +188,7 @@
     const c = S.current;
     let dl = null, label = '';
     if (S.phase === 'question' && c) {
-      if (c.buzzedTeam !== null) { dl = c.answerDeadline; label = c.answerTimeUp ? 'انتهى وقت الإجابة — احكم' : 'وقت الإجابة'; }
+      if (c.buzzedTeam !== null) { dl = c.answerDeadline; label = 'وقت الإجابة (ينتهي = خطأ)'; }
       else if (c.buzzOpen) { dl = c.buzzDeadline; label = 'الأجراس تُغلق بعد'; }
     } else if (S.phase === 'finalQuestion') { dl = S.final.deadline; label = 'الوقت المتبقي'; }
     if (!dl) { el.textContent = ''; return; }

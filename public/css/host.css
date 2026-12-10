@@ -41,11 +41,9 @@ body { overflow: hidden; height: 100vh; }
 .cell {
   border: none; border-radius: 16px; font-weight: 900; font-size: min(4vw, 7.5vh); color: var(--gold); min-height: 0;
   background: linear-gradient(180deg, #3d3df5, #1f1fa8); box-shadow: inset 0 -6px 0 rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.3);
-  text-shadow: 0 4px 0 rgba(0,0,0,.45); transition: transform .15s, filter .15s;
+  text-shadow: 0 4px 0 rgba(0,0,0,.45); display: grid; place-items: center;
 }
-.cell:hover { transform: scale(1.04); filter: brightness(1.2); }
 .cell.used { visibility: hidden; }
-.board.locked .cell { cursor: default; }
 
 /* ── السؤال ── */
 .qview { height: 100%; display: grid; grid-template-rows: auto 1fr auto; gap: 2vh; animation: pop .45s; }
